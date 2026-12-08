@@ -32,7 +32,6 @@ permissions:
 jobs:
   markdown-linter:
     name: Markdown Linter
-    if: ${{ !(github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Release ')) }}
     uses: the-lupaxa-project/workflows/.github/workflows/reusable-markdown-linter.yml@master
     secrets: inherit
 
@@ -40,14 +39,14 @@ jobs:
     name: Generate Workflow Summary
     needs:
       - markdown-linter
-    if: ${{ always() && !(github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Release ')) }}
+    if: always()
     uses: the-lupaxa-project/workflows/.github/workflows/reusable-workflow-summary.yml@master
 
   generate-workflow-notifications:
     name: Generate Workflow Notifications
     needs:
       - generate-workflow-summary
-    if: ${{ always() && !(github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Release ')) }}
+    if: always()
     uses: the-lupaxa-project/workflows/.github/workflows/reusable-workflow-notifier.yml@master
     with:
       notify_on_results: "failure,timed_out"
