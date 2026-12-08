@@ -47,6 +47,7 @@ permissions:
 jobs:
   workflow-history-purge:
     name: Workflow History Purge
+    if: ${{ !(github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Release ')) }}
     uses: the-lupaxa-project/workflows/.github/workflows/reusable-workflow-history-purge.yml@master
     with:
       dry_run: ${{ inputs.dry_run }}
@@ -60,14 +61,14 @@ jobs:
     name: Generate Workflow Summary
     needs:
       - workflow-history-purge
-    if: always()
+    if: ${{ always() && !(github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Release ')) }}
     uses: the-lupaxa-project/workflows/.github/workflows/reusable-workflow-summary.yml@master
 
   generate-workflow-notifications:
     name: Generate Workflow Notifications
     needs:
       - generate-workflow-summary
-    if: always()
+    if: ${{ always() && !(github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Release ')) }}
     uses: the-lupaxa-project/workflows/.github/workflows/reusable-workflow-notifier.yml@master
     with:
       notify_on_results: "failure,timed_out"

@@ -2,6 +2,8 @@ name: Link Checker
 
 on:
   push:
+    branches:
+      - "**"
     paths:
       - ".github/workflows/link-checker.yml"
       - "**/*.md"
@@ -24,6 +26,7 @@ permissions:
 jobs:
   link-checker:
     name: Link Checker
+    if: ${{ !(github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Release ')) }}
     uses: the-lupaxa-project/workflows/.github/workflows/reusable-link-checker.yml@master
     secrets: inherit
 
@@ -31,14 +34,14 @@ jobs:
     name: Generate Workflow Summary
     needs:
       - link-checker
-    if: always()
+    if: ${{ always() && !(github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Release ')) }}
     uses: the-lupaxa-project/workflows/.github/workflows/reusable-workflow-summary.yml@master
 
   generate-workflow-notifications:
     name: Generate Workflow Notifications
     needs:
       - generate-workflow-summary
-    if: always()
+    if: ${{ always() && !(github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Release ')) }}
     uses: the-lupaxa-project/workflows/.github/workflows/reusable-workflow-notifier.yml@master
     with:
       notify_on_results: "failure,timed_out"
